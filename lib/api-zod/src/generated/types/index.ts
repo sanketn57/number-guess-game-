@@ -6,4 +6,17 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./gameSession";
+export * from "./gameSessionDifficulty";
+export * from "./gameSessionStatus";
+export * from "./guessBody";
+export * from "./guessRecord";
+export * from "./guessRecordHint";
+export * from "./guessResult";
+export * from "./guessResultHint";
 export * from "./healthStatus";
+export * from "./leaderboard";
+export * from "./leaderboardEntry";
+export * from "./leaderboardEntryDifficulty";
+export * from "./startGameBody";
+export * from "./startGameBodyDifficulty";

@@ -16,6 +16,19 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+### Number Guessing Game (`artifacts/number-guessing`)
+- React + Vite frontend at `/`
+- Arcade-styled number guessing game
+- Difficulty levels: easy (1-50, 10 guesses), medium (1-100, 7 guesses), hard (1-200, 5 guesses)
+- Pages: Home (`/`), Active Game (`/game/:sessionId`), Leaderboard (`/leaderboard`)
+
+### API Server (`artifacts/api-server`)
+- Express 5 backend
+- Game routes: POST /api/game/start, POST /api/game/:sessionId/guess, GET /api/game/:sessionId, GET /api/game/leaderboard
+- DB schema: `lib/db/src/schema/game.ts` — `game_sessions` table
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages

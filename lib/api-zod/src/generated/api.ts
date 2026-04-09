@@ -14,3 +14,112 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Starts a new number guessing game and returns a session ID
+ * @summary Start a new game
+ */
+export const StartGameBody = zod.object({
+  playerName: zod.string().describe("Player's display name"),
+  difficulty: zod
+    .enum(["easy", "medium", "hard"])
+    .describe(
+      "easy: 1-50 (10 guesses), medium: 1-100 (7 guesses), hard: 1-200 (5 guesses)",
+    ),
+});
+
+export const StartGameResponse = zod.object({
+  sessionId: zod.string(),
+  playerName: zod.string(),
+  difficulty: zod.enum(["easy", "medium", "hard"]),
+  status: zod.enum(["active", "won", "lost"]),
+  guessesUsed: zod.number(),
+  maxGuesses: zod.number(),
+  maxNumber: zod.number(),
+  guessHistory: zod.array(
+    zod.object({
+      guess: zod.number(),
+      hint: zod.enum(["too_low", "too_high", "correct"]),
+      timestamp: zod.coerce.date(),
+    }),
+  ),
+  score: zod.number().nullish().describe("Final score if game is over"),
+});
+
+/**
+ * Submit a number guess for the active game
+ * @summary Submit a guess
+ */
+export const SubmitGuessParams = zod.object({
+  sessionId: zod.coerce.string(),
+});
+
+export const SubmitGuessBody = zod.object({
+  guess: zod.number().describe("The player's number guess"),
+});
+
+export const SubmitGuessResponse = zod.object({
+  hint: zod.enum(["too_low", "too_high", "correct"]),
+  session: zod.object({
+    sessionId: zod.string(),
+    playerName: zod.string(),
+    difficulty: zod.enum(["easy", "medium", "hard"]),
+    status: zod.enum(["active", "won", "lost"]),
+    guessesUsed: zod.number(),
+    maxGuesses: zod.number(),
+    maxNumber: zod.number(),
+    guessHistory: zod.array(
+      zod.object({
+        guess: zod.number(),
+        hint: zod.enum(["too_low", "too_high", "correct"]),
+        timestamp: zod.coerce.date(),
+      }),
+    ),
+    score: zod.number().nullish().describe("Final score if game is over"),
+  }),
+  message: zod.string(),
+});
+
+/**
+ * Returns the current state of a game session
+ * @summary Get game session state
+ */
+export const GetGameSessionParams = zod.object({
+  sessionId: zod.coerce.string(),
+});
+
+export const GetGameSessionResponse = zod.object({
+  sessionId: zod.string(),
+  playerName: zod.string(),
+  difficulty: zod.enum(["easy", "medium", "hard"]),
+  status: zod.enum(["active", "won", "lost"]),
+  guessesUsed: zod.number(),
+  maxGuesses: zod.number(),
+  maxNumber: zod.number(),
+  guessHistory: zod.array(
+    zod.object({
+      guess: zod.number(),
+      hint: zod.enum(["too_low", "too_high", "correct"]),
+      timestamp: zod.coerce.date(),
+    }),
+  ),
+  score: zod.number().nullish().describe("Final score if game is over"),
+});
+
+/**
+ * Returns top scores across all completed games
+ * @summary Get leaderboard
+ */
+export const GetLeaderboardResponse = zod.object({
+  entries: zod.array(
+    zod.object({
+      rank: zod.number(),
+      playerName: zod.string(),
+      score: zod.number(),
+      difficulty: zod.enum(["easy", "medium", "hard"]),
+      guessesUsed: zod.number(),
+      maxGuesses: zod.number(),
+    }),
+  ),
+  totalGames: zod.number(),
+});

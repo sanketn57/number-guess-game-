@@ -8,3 +8,111 @@
 export interface HealthStatus {
   status: string;
 }
+
+/**
+ * easy: 1-50 (10 guesses), medium: 1-100 (7 guesses), hard: 1-200 (5 guesses)
+ */
+export type StartGameBodyDifficulty =
+  (typeof StartGameBodyDifficulty)[keyof typeof StartGameBodyDifficulty];
+
+export const StartGameBodyDifficulty = {
+  easy: "easy",
+  medium: "medium",
+  hard: "hard",
+} as const;
+
+export interface StartGameBody {
+  /** Player's display name */
+  playerName: string;
+  /** easy: 1-50 (10 guesses), medium: 1-100 (7 guesses), hard: 1-200 (5 guesses) */
+  difficulty: StartGameBodyDifficulty;
+}
+
+export type GameSessionDifficulty =
+  (typeof GameSessionDifficulty)[keyof typeof GameSessionDifficulty];
+
+export const GameSessionDifficulty = {
+  easy: "easy",
+  medium: "medium",
+  hard: "hard",
+} as const;
+
+export type GameSessionStatus =
+  (typeof GameSessionStatus)[keyof typeof GameSessionStatus];
+
+export const GameSessionStatus = {
+  active: "active",
+  won: "won",
+  lost: "lost",
+} as const;
+
+export type GuessRecordHint =
+  (typeof GuessRecordHint)[keyof typeof GuessRecordHint];
+
+export const GuessRecordHint = {
+  too_low: "too_low",
+  too_high: "too_high",
+  correct: "correct",
+} as const;
+
+export interface GuessRecord {
+  guess: number;
+  hint: GuessRecordHint;
+  timestamp: string;
+}
+
+export interface GameSession {
+  sessionId: string;
+  playerName: string;
+  difficulty: GameSessionDifficulty;
+  status: GameSessionStatus;
+  guessesUsed: number;
+  maxGuesses: number;
+  maxNumber: number;
+  guessHistory: GuessRecord[];
+  /** Final score if game is over */
+  score?: number | null;
+}
+
+export interface GuessBody {
+  /** The player's number guess */
+  guess: number;
+}
+
+export type GuessResultHint =
+  (typeof GuessResultHint)[keyof typeof GuessResultHint];
+
+export const GuessResultHint = {
+  too_low: "too_low",
+  too_high: "too_high",
+  correct: "correct",
+} as const;
+
+export interface GuessResult {
+  hint: GuessResultHint;
+  session: GameSession;
+  message: string;
+}
+
+export type LeaderboardEntryDifficulty =
+  (typeof LeaderboardEntryDifficulty)[keyof typeof LeaderboardEntryDifficulty];
+
+export const LeaderboardEntryDifficulty = {
+  easy: "easy",
+  medium: "medium",
+  hard: "hard",
+} as const;
+
+export interface LeaderboardEntry {
+  rank: number;
+  playerName: string;
+  score: number;
+  difficulty: LeaderboardEntryDifficulty;
+  guessesUsed: number;
+  maxGuesses: number;
+}
+
+export interface Leaderboard {
+  entries: LeaderboardEntry[];
+  totalGames: number;
+}

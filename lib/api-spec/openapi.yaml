@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: game
+    description: Number guessing game operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,87 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /game/start:
+    post:
+      operationId: startGame
+      tags: [game]
+      summary: Start a new game
+      description: Starts a new number guessing game and returns a session ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGameBody"
+      responses:
+        "200":
+          description: Game started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+
+  /game/{sessionId}/guess:
+    post:
+      operationId: submitGuess
+      tags: [game]
+      summary: Submit a guess
+      description: Submit a number guess for the active game
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuessBody"
+      responses:
+        "200":
+          description: Guess result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuessResult"
+
+  /game/{sessionId}:
+    get:
+      operationId: getGameSession
+      tags: [game]
+      summary: Get game session state
+      description: Returns the current state of a game session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Game session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+
+  /game/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [game]
+      summary: Get leaderboard
+      description: Returns top scores across all completed games
+      responses:
+        "200":
+          description: Leaderboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Leaderboard"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +117,130 @@ components:
       required:
         - status
 
+    StartGameBody:
+      type: object
+      properties:
+        playerName:
+          type: string
+          description: Player's display name
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+          description: "easy: 1-50 (10 guesses), medium: 1-100 (7 guesses), hard: 1-200 (5 guesses)"
+      required:
+        - playerName
+        - difficulty
+
+    GameSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        playerName:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        status:
+          type: string
+          enum: [active, won, lost]
+        guessesUsed:
+          type: integer
+        maxGuesses:
+          type: integer
+        maxNumber:
+          type: integer
+        guessHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuessRecord"
+        score:
+          type: integer
+          nullable: true
+          description: Final score if game is over
+      required:
+        - sessionId
+        - playerName
+        - difficulty
+        - status
+        - guessesUsed
+        - maxGuesses
+        - maxNumber
+        - guessHistory
+
+    GuessRecord:
+      type: object
+      properties:
+        guess:
+          type: integer
+        hint:
+          type: string
+          enum: [too_low, too_high, correct]
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - guess
+        - hint
+        - timestamp
+
+    GuessBody:
+      type: object
+      properties:
+        guess:
+          type: integer
+          description: The player's number guess
+      required:
+        - guess
+
+    GuessResult:
+      type: object
+      properties:
+        hint:
+          type: string
+          enum: [too_low, too_high, correct]
+        session:
+          $ref: "#/components/schemas/GameSession"
+        message:
+          type: string
+      required:
+        - hint
+        - session
+        - message
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        playerName:
+          type: string
+        score:
+          type: integer
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        guessesUsed:
+          type: integer
+        maxGuesses:
+          type: integer
+      required:
+        - rank
+        - playerName
+        - score
+        - difficulty
+        - guessesUsed
+        - maxGuesses
+
+    Leaderboard:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+        totalGames:
+          type: integer
+      required:
+        - entries
+        - totalGames

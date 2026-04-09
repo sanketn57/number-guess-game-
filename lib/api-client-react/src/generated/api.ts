@@ -5,18 +5,28 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  GameSession,
+  GuessBody,
+  GuessResult,
+  HealthStatus,
+  Leaderboard,
+  StartGameBody,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +102,346 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Starts a new number guessing game and returns a session ID
+ * @summary Start a new game
+ */
+export const getStartGameUrl = () => {
+  return `/api/game/start`;
+};
+
+export const startGame = async (
+  startGameBody: StartGameBody,
+  options?: RequestInit,
+): Promise<GameSession> => {
+  return customFetch<GameSession>(getStartGameUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(startGameBody),
+  });
+};
+
+export const getStartGameMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof startGame>>,
+    TError,
+    { data: BodyType<StartGameBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof startGame>>,
+  TError,
+  { data: BodyType<StartGameBody> },
+  TContext
+> => {
+  const mutationKey = ["startGame"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof startGame>>,
+    { data: BodyType<StartGameBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return startGame(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type StartGameMutationResult = NonNullable<
+  Awaited<ReturnType<typeof startGame>>
+>;
+export type StartGameMutationBody = BodyType<StartGameBody>;
+export type StartGameMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Start a new game
+ */
+export const useStartGame = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof startGame>>,
+    TError,
+    { data: BodyType<StartGameBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof startGame>>,
+  TError,
+  { data: BodyType<StartGameBody> },
+  TContext
+> => {
+  return useMutation(getStartGameMutationOptions(options));
+};
+
+/**
+ * Submit a number guess for the active game
+ * @summary Submit a guess
+ */
+export const getSubmitGuessUrl = (sessionId: string) => {
+  return `/api/game/${sessionId}/guess`;
+};
+
+export const submitGuess = async (
+  sessionId: string,
+  guessBody: GuessBody,
+  options?: RequestInit,
+): Promise<GuessResult> => {
+  return customFetch<GuessResult>(getSubmitGuessUrl(sessionId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(guessBody),
+  });
+};
+
+export const getSubmitGuessMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitGuess>>,
+    TError,
+    { sessionId: string; data: BodyType<GuessBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitGuess>>,
+  TError,
+  { sessionId: string; data: BodyType<GuessBody> },
+  TContext
+> => {
+  const mutationKey = ["submitGuess"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitGuess>>,
+    { sessionId: string; data: BodyType<GuessBody> }
+  > = (props) => {
+    const { sessionId, data } = props ?? {};
+
+    return submitGuess(sessionId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitGuessMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitGuess>>
+>;
+export type SubmitGuessMutationBody = BodyType<GuessBody>;
+export type SubmitGuessMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Submit a guess
+ */
+export const useSubmitGuess = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitGuess>>,
+    TError,
+    { sessionId: string; data: BodyType<GuessBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitGuess>>,
+  TError,
+  { sessionId: string; data: BodyType<GuessBody> },
+  TContext
+> => {
+  return useMutation(getSubmitGuessMutationOptions(options));
+};
+
+/**
+ * Returns the current state of a game session
+ * @summary Get game session state
+ */
+export const getGetGameSessionUrl = (sessionId: string) => {
+  return `/api/game/${sessionId}`;
+};
+
+export const getGameSession = async (
+  sessionId: string,
+  options?: RequestInit,
+): Promise<GameSession> => {
+  return customFetch<GameSession>(getGetGameSessionUrl(sessionId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetGameSessionQueryKey = (sessionId: string) => {
+  return [`/api/game/${sessionId}`] as const;
+};
+
+export const getGetGameSessionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGameSession>>,
+  TError = ErrorType<unknown>,
+>(
+  sessionId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGameSession>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetGameSessionQueryKey(sessionId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGameSession>>> = ({
+    signal,
+  }) => getGameSession(sessionId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!sessionId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGameSession>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGameSessionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGameSession>>
+>;
+export type GetGameSessionQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get game session state
+ */
+
+export function useGetGameSession<
+  TData = Awaited<ReturnType<typeof getGameSession>>,
+  TError = ErrorType<unknown>,
+>(
+  sessionId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGameSession>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGameSessionQueryOptions(sessionId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns top scores across all completed games
+ * @summary Get leaderboard
+ */
+export const getGetLeaderboardUrl = () => {
+  return `/api/game/leaderboard`;
+};
+
+export const getLeaderboard = async (
+  options?: RequestInit,
+): Promise<Leaderboard> => {
+  return customFetch<Leaderboard>(getGetLeaderboardUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetLeaderboardQueryKey = () => {
+  return [`/api/game/leaderboard`] as const;
+};
+
+export const getGetLeaderboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getLeaderboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getLeaderboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetLeaderboardQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLeaderboard>>> = ({
+    signal,
+  }) => getLeaderboard({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getLeaderboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetLeaderboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getLeaderboard>>
+>;
+export type GetLeaderboardQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get leaderboard
+ */
+
+export function useGetLeaderboard<
+  TData = Awaited<ReturnType<typeof getLeaderboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getLeaderboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetLeaderboardQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

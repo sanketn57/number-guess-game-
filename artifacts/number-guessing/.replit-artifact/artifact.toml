@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Number Guessing Game"
+version = "1.0.0"
+id = "artifacts/number-guessing"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19448
+
+[services.development]
+run = "pnpm --filter @workspace/number-guessing run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/number-guessing", "run", "build" ]
+publicDir = "artifacts/number-guessing/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19448"
+BASE_PATH = "/"
